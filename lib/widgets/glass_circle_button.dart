@@ -22,9 +22,9 @@ class GlassCircleButton extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
+              color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.4), width: 1.5),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
             ),
             child: Icon(icon, color: Colors.white, size: 24),
           ),

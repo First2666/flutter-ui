@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../screens/movie_detail_screen.dart';
 
 class NetflixMovieCard extends StatelessWidget {
   final String imageUrl;
   final bool showShareButton;
   final VoidCallback? onSharePressed;
 
+  final double? progress;
+  final bool showPlayIcon;
+
   const NetflixMovieCard({
     super.key,
     required this.imageUrl,
     this.showShareButton = false,
     this.onSharePressed,
+    this.progress,
+    this.showPlayIcon = false,
   });
 
   @override
@@ -23,12 +29,24 @@ class NetflixMovieCard extends StatelessWidget {
         children: [
           // Movie Poster
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MovieDetailScreen(),
+                    settings: RouteSettings(
+                      arguments: {'title': 'ภาพยนตร์', 'imageUrl': imageUrl},
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.textDark.withOpacity(0.08),
+                    color: AppTheme.textDark.withValues(alpha: 0.08),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -36,14 +54,54 @@ class NetflixMovieCard extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: AppTheme.surface,
-                    child: const Icon(Icons.error_outline, color: AppTheme.textLight),
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: AppTheme.surface,
+                        child: const Icon(Icons.error_outline, color: AppTheme.textLight),
+                      ),
+                    ),
+                    if (showPlayIcon)
+                      Container(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                              color: Colors.black.withValues(alpha: 0.5),
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 32,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (progress != null)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          height: 4,
+                          color: AppTheme.divider,
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: progress!.clamp(0.0, 1.0),
+                            child: Container(color: AppTheme.accent),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
               ),
             ),
           ),

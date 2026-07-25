@@ -1,37 +1,113 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // === Color Palette — Fresh Blue & Clean White ===
-  static const Color primary = Color(0xFF1E293B); // เทาอมน้ำเงินเข้ม (Slate)
-  static const Color accent = Color(
-    0xFF2563EB,
-  ); // น้ำเงินสดใส (Vibrant Royal Blue)
-  static const Color accentLight = Color(0xFFDBEAFE); // พื้นหลังสีฟ้าอ่อนสว่าง
-  static const Color secondary = Color(
-    0xFFF43F5E,
-  ); // สีชมพูอมแดง (Rose) ไว้สร้างสีสันลูกเล่น (Pop of color)
-  static const Color background = Color(
-    0xFFF4F7FE,
-  ); // พื้นหลังสีขาวอมฟ้าเย็นๆ (Ice White)
-  static const Color surface = Color(0xFFFFFFFF); // ขาวบริสุทธิ์
-  static const Color cardAlt = Color(0xFFE0E7FF); // ฟ้าอ่อนอมม่วงนิดๆ
-  static const Color textDark = Color(0xFF0F172A); // กรมท่าเกือบดำ อ่านสบายตา
-  static const Color textMedium = Color(0xFF475569); // เทาอมน้ำเงิน
-  static const Color textLight = Color(0xFF94A3B8); // เทาสว่าง
-  static const Color divider = Color(0xFFE2E8F0); // เส้นแบ่งสีฟ้าเทาอ่อน
-  static const Color success = Color(0xFF10B981); // เขียวสด
-  static const Color warning = Color(0xFFF59E0B); // เหลืองอำพัน
+  // === 60-30-10 Color Palette ===
+  
+  // 60% DOMINANT COLOR (Clean Backgrounds)
+  static const Color background = Color(0xFFF8FAFC); // Clean Slate White
+  static const Color surface = Color(0xFFFFFFFF); // Pure White
 
-  static ThemeData get modernTheme {
+  // 30% SECONDARY COLOR (Text, Prominent Cards, AppBars)
+  static const Color primary = Color(0xFF0F172A); // Deep Navy / Slate
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textMedium = Color(0xFF475569);
+  
+  // 10% ACCENT COLOR (Call to Actions, Active States)
+  static const Color accent = Color(0xFF2563EB); // Royal Blue
+  static const Color accentLight = Color(0xFFDBEAFE); // Light Blue Background
+
+  // Utility colors
+  static const Color textLight = Color(0xFF94A3B8); // Muted text
+  static const Color divider = Color(0xFFE2E8F0); // Light divider
+  static const Color success = Color(0xFF10B981);
+  static const Color warning = Color(0xFFF59E0B);
+  
+  // Semantic colors
+  static const Color cardBackground = Color(0xFFFFFFFF);
+  static const Color shimmer = Color(0xFFF1F5F9);
+  static const Color overlay = Color(0x660F172A);
+
+  // ─── Shadow Presets ───
+  static List<BoxShadow> get cardShadow => [
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.08),
+      blurRadius: 16,
+      spreadRadius: 0,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.04),
+      blurRadius: 6,
+      spreadRadius: 0,
+      offset: const Offset(0, 2),
+    ),
+  ];
+
+  static List<BoxShadow> get cardShadowMedium => [
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.12),
+      blurRadius: 20,
+      spreadRadius: 0,
+      offset: const Offset(0, 6),
+    ),
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.05),
+      blurRadius: 8,
+      spreadRadius: 0,
+      offset: const Offset(0, 3),
+    ),
+  ];
+
+  static List<BoxShadow> get cardShadowLarge => [
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.18),
+      blurRadius: 28,
+      spreadRadius: 0,
+      offset: const Offset(0, 10),
+    ),
+    BoxShadow(
+      color: const Color(0xFF1E293B).withValues(alpha: 0.06),
+      blurRadius: 10,
+      spreadRadius: 0,
+      offset: const Offset(0, 4),
+    ),
+  ];
+
+  static ThemeData get lightTheme {
+    // Build the full Prompt text theme applied to every text style
+    final promptTextTheme = GoogleFonts.promptTextTheme(
+      const TextTheme(
+        displayLarge:  TextStyle(color: textDark, fontWeight: FontWeight.w900),
+        displayMedium: TextStyle(color: textDark, fontWeight: FontWeight.w900),
+        displaySmall:  TextStyle(color: textDark, fontWeight: FontWeight.w800),
+        headlineLarge: TextStyle(color: textDark, fontWeight: FontWeight.w800),
+        headlineMedium:TextStyle(color: textDark, fontWeight: FontWeight.w700),
+        headlineSmall: TextStyle(color: textDark, fontWeight: FontWeight.w700),
+        titleLarge:    TextStyle(color: textDark, fontWeight: FontWeight.w700),
+        titleMedium:   TextStyle(color: textDark, fontWeight: FontWeight.w600),
+        titleSmall:    TextStyle(color: textDark, fontWeight: FontWeight.w600),
+        bodyLarge:     TextStyle(color: textDark, fontWeight: FontWeight.w400),
+        bodyMedium:    TextStyle(color: textMedium, fontWeight: FontWeight.w400),
+        bodySmall:     TextStyle(color: textLight, fontWeight: FontWeight.w400),
+        labelLarge:    TextStyle(color: textDark, fontWeight: FontWeight.w700),
+        labelMedium:   TextStyle(color: textMedium, fontWeight: FontWeight.w600),
+        labelSmall:    TextStyle(color: textLight, fontWeight: FontWeight.w500),
+      ),
+    );
+
     return ThemeData(
       primaryColor: primary,
       scaffoldBackgroundColor: background,
-      fontFamily: 'sans-serif',
-      appBarTheme: const AppBarTheme(
+      // Apply Prompt as default font family globally
+      fontFamily: GoogleFonts.prompt().fontFamily,
+      textTheme: promptTextTheme,
+      appBarTheme: AppBarTheme(
         backgroundColor: background,
         elevation: 0,
-        iconTheme: IconThemeData(color: primary),
-        titleTextStyle: TextStyle(
+        iconTheme: const IconThemeData(color: primary),
+        titleTextStyle: GoogleFonts.prompt(
           color: textDark,
           fontSize: 22,
           fontWeight: FontWeight.w700,
@@ -40,8 +116,13 @@ class AppTheme {
       ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: accent,
-        background: background,
         surface: surface,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
       ),
     );
   }

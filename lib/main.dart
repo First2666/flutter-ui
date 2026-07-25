@@ -1,9 +1,9 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'base/bottom_nav_bar.dart';
 import 'theme/app_theme.dart';
 import 'controllers/watchlist_controller.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,8 +23,8 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return GetMaterialApp(
           title: 'Setflix',
-          theme: AppTheme.modernTheme,
-          home: const BottomNavBar(),
+          theme: AppTheme.lightTheme,
+          home: const SplashScreen(),
           debugShowCheckedModeBanner: false,
         );
       },

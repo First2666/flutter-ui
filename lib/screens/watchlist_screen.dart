@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
+import '../controllers/watchlist_controller.dart';
 import '../widgets/netflix_movie_card.dart';
+import '../widgets/continue_watching_card.dart';
+import '../widgets/top_ten_card.dart';
 import '../theme/app_theme.dart';
-import 'movie_detail_screen.dart';
 import 'video_player_screen.dart';
+import 'movie_detail_screen.dart';
 
 class WatchlistScreen extends StatefulWidget {
   const WatchlistScreen({super.key});
@@ -13,71 +17,59 @@ class WatchlistScreen extends StatefulWidget {
 }
 
 class _WatchlistScreenState extends State<WatchlistScreen> {
-  late VideoPlayerController _videoController;
-  bool _isVideoInitialized = false;
+
+
+  late PageController _pageController;
+  int _currentPage = 0;
 
   @override
   void initState() {
     super.initState();
-    // Using a sample video URL (Butterfly)
-    _videoController = VideoPlayerController.networkUrl(
-      Uri.parse('https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4')
-    )..initialize().then((_) {
-        if (mounted) {
-          setState(() {
-            _isVideoInitialized = true;
-          });
-          _videoController.setVolume(0); // Mute for autoplay
-          _videoController.setLooping(true);
-          _videoController.play();
-        }
-      });
+    _pageController = PageController(viewportFraction: 0.88);
   }
 
   @override
   void dispose() {
-    _videoController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background, // Light mode to match SetFlix
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 100),
+          padding: const EdgeInsets.only(
+            bottom: 100,
+          ), // Leave space for bottom nav
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: 16),
               // ─── CUSTOM HEADER ───
               _buildCustomHeader(),
-              
-              const SizedBox(height: 20),
 
-              // ─── HERO SECTION (Continue Watching with Video) ───
+              const SizedBox(height: 24),
+
+              // --- HERO SECTION (Continue Watching with Video) ---
+              _buildSectionTitle('รับชมต่อ'),
+              const SizedBox(height: 16),
               _buildHeroSection(),
-              
-              const SizedBox(height: 28),
 
-              // ─── SECTION 1: Liked Movies ───
-              _buildSectionTitle('รายการทีวีและภาพยนตร์ที่คุณถูกใจ'),
-              const SizedBox(height: 12),
+              const SizedBox(height: 40),
+
+              // --- SECTION 1: Liked Movies ---
+              _buildSectionTitle('รายกาของคุณ'),
+              const SizedBox(height: 16),
               _buildLikedMoviesRow(),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
 
-              // ─── SECTION 2: My List ───
-              _buildSectionTitleWithSeeAll('รายการของฉัน', () {}),
-              const SizedBox(height: 12),
-              _buildMyListRow(),
-
-              const SizedBox(height: 32),
-
-              // ─── SECTION 3: Watched Trailers ───
-              _buildSectionTitle('ตัวอย่างที่ดูแล้ว'),
-              const SizedBox(height: 12),
-              _buildWatchedTrailersRow(),
+              // --- SECTION 2: Recommended ---
+              _buildSectionTitle('แนะนำสำหรับคุณ'),
+              const SizedBox(height: 16),
+              _buildRecommendedSection(),
             ],
           ),
         ),
@@ -85,238 +77,387 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     );
   }
 
-  // ─── HEADER ───
+  // --- HEADER ---
   Widget _buildCustomHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         children: [
           // Profile Pic
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.divider, width: 2),
-            ),
-            child: const CircleAvatar(
-              radius: 16,
-              backgroundImage: AssetImage('assets/images/profile.png'),
+          GestureDetector(
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('โปรไฟล์ผู้ใช้'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.divider, width: 2),
+                  ),
+                  child: const CircleAvatar(
+                    radius: 18,
+                    backgroundImage: AssetImage('assets/images/profile.png'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Name and Dropdown
+                const Text(
+                  'Ex',
+                  style: TextStyle(
+                    color: AppTheme.textDark,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -1.0,
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: AppTheme.textDark,
+                  size: 28,
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          
-          // Name and Dropdown
-          const Text(
-            'Ex',
-            style: TextStyle(
-              color: AppTheme.textDark,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const Icon(Icons.arrow_drop_down_rounded, color: AppTheme.textDark, size: 28),
-          
+
           const Spacer(),
-          
+
           // Action Icons
-          IconButton(
-            icon: const Icon(Icons.file_download_outlined, color: AppTheme.textDark, size: 28),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: AppTheme.textDark, size: 28),
-            onPressed: () {},
+
+          _buildWhiteCircleIcon(
+            Icons.notifications_outlined,
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('ไม่มีการแจ้งเตือนใหม่'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  // ─── HERO SECTION ───
-  Widget _buildHeroSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+  Widget _buildWhiteCircleIcon(IconData icon, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
       child: Container(
-        height: 200, // Slightly taller for video
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Colors.black, // Fallback color
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primary.withOpacity(0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: AppTheme.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppTheme.divider),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // 1. Video Player or Loading State
-              if (_isVideoInitialized)
-                FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox(
-                    width: _videoController.value.size.width,
-                    height: _videoController.value.size.height,
-                    child: VideoPlayer(_videoController),
-                  ),
-                )
-              else
-                Image.network(
-                  'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=600&q=80',
-                  fit: BoxFit.cover,
-                ),
+        child: Icon(icon, color: AppTheme.textDark, size: 20),
+      ),
+    );
+  }
 
-              // 2. Gradient Overlay for text readability
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.4),
-                      Colors.black.withOpacity(0.9),
-                    ],
+  // --- HERO SECTION ---
+  Widget _buildHeroSection() {
+    final heroMovies = [
+      {
+        'title': 'วิมานหนาม',
+        'image': 'https://i.pinimg.com/1200x/4d/29/6a/4d296a77c4a19826e72923b5d5909714.jpg',
+        'progress': 0.65,
+        'remaining': 'เหลือ 2 ชม 25 นาที',
+      },
+      {
+        'title': 'Call Me by Your Name',
+        'image': 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=600&q=80',
+        'progress': 0.30,
+        'remaining': 'เหลือ 45 นาที',
+      },
+      {
+        'title': 'The Wind Rises',
+        'image': 'https://i.pinimg.com/736x/91/3d/8c/913d8c11e3b6d5f75f7142714210d738.jpg',
+        'progress': 0.90,
+        'remaining': 'เหลือ 5 นาที',
+      },
+    ];
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 240,
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                _currentPage = index;
+              });
+            },
+            physics: const BouncingScrollPhysics(),
+            itemCount: heroMovies.length,
+            itemBuilder: (context, index) {
+              final movie = heroMovies[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32), // Modern rounded corners
+                color: AppTheme.textDark,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.textDark.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
-                ),
+                ],
               ),
-
-              // 3. UI Controls
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accent,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'ตัวอย่าง',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                    // 1. Image Background
+                    Image.network(movie['image'] as String, fit: BoxFit.cover),
+                    
+                    // Progress Bar at the bottom
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        height: 4,
+                        color: AppTheme.divider,
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: movie['progress'] as double,
+                          child: Container(color: AppTheme.accent),
                         ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Tears of Steel',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              // Pause background video
-                              _videoController.pause();
-                              
-                              // Navigate to fullscreen player
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const VideoPlayerScreen(
-                                    videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-                                    title: 'Butterfly (Sample)',
+
+                    // 2. Gradient Overlay for text readability
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            AppTheme.textDark.withValues(alpha: 0.6),
+                            AppTheme.textDark.withValues(alpha: 0.9),
+                          ],
+                          stops: const [0.4, 0.7, 1.0],
+                        ),
+                      ),
+                    ),
+
+                    // 3. UI Controls
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.accent, // Blue badge
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Text(
+                                  'รับชมต่อ',
+                                  style: TextStyle(
+                                    color: AppTheme.surface,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
                                   ),
                                 ),
-                              ).then((_) {
-                                // Resume background video when returning
-                                if (mounted) {
-                                  _videoController.play();
-                                  setState(() {});
-                                }
-                              });
-                            },
-                            icon: const Icon(
-                              Icons.play_arrow_rounded,
-                              color: AppTheme.textDark,
-                            ),
-                            label: const Text(
-                              'เล่น',
-                              style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.bold),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppTheme.textDark,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                            ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      movie['title'] as String,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppTheme.surface,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      movie['remaining'] as String,
+                                      style: const TextStyle(
+                                        color: AppTheme.surface,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white24,
-                            borderRadius: BorderRadius.circular(8),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => const MovieDetailScreen(),
+                                        settings: RouteSettings(
+                                          arguments: {
+                                            'title': movie['title'],
+                                            'imageUrl': movie['image'],
+                                            'progress': movie['progress'],
+                                            'remaining': movie['remaining'],
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.surface,
+                                      borderRadius: BorderRadius.circular(50), // Pill shape
+                                    ),
+                                    child: const Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.play_arrow_rounded,
+                                          color: AppTheme.textDark,
+                                          size: 20,
+                                        ),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          'เล่นต่อ',
+                                          style: TextStyle(
+                                            color: AppTheme.textDark,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.surface.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.info_outline_rounded,
+                                    color: AppTheme.surface,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => const MovieDetailScreen(),
+                                        settings: RouteSettings(
+                                          arguments: {
+                                            'title': movie['title'],
+                                            'imageUrl': movie['image'],
+                                            'progress': movie['progress'],
+                                            'remaining': movie['remaining'],
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.add_rounded, color: Colors.white),
-                            onPressed: () {},
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
+          );
+            },
           ),
         ),
-      ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            heroMovies.length,
+            (index) => AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              height: 8,
+              width: _currentPage == index ? 24 : 8,
+              decoration: BoxDecoration(
+                color: _currentPage == index
+                    ? AppTheme.accent
+                    : AppTheme.textMedium.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  // ─── SECTION TITLES ───
+  // --- SECTION TITLES ---
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Text(
         title,
         style: const TextStyle(
           color: AppTheme.textDark,
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: FontWeight.w900,
           letterSpacing: -0.5,
+          height: 1.2,
         ),
       ),
     );
   }
 
-  Widget _buildSectionTitleWithSeeAll(String title, VoidCallback onSeeAllPressed) {
+  Widget _buildSectionTitleWithSeeAll(
+    String title,
+    VoidCallback onSeeAllPressed,
+  ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             title,
             style: const TextStyle(
               color: AppTheme.textDark,
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
             ),
@@ -330,10 +471,14 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                   style: TextStyle(
                     color: AppTheme.accent,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: AppTheme.accent, size: 18),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppTheme.accent,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -342,76 +487,281 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     );
   }
 
-  // ─── HORIZONTAL ROWS ───
+  // โ”€โ”€โ”€ HORIZONTAL ROWS โ”€โ”€โ”€
   Widget _buildLikedMoviesRow() {
-    final List<String> images = [
-      'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=300&q=80', // Proxy for Avatar/Squid Game
-      'https://images.unsplash.com/photo-1577741314755-048d8525d31e?w=300&q=80', // Proxy for Hell's Paradise
-      'https://images.unsplash.com/photo-1580477651528-5e88417537b8?w=300&q=80', // Proxy for Anime
+    final watchlistController = Get.find<WatchlistController>();
+    return Obx(() {
+      final saved = watchlistController.watchlist;
+      if (saved.isEmpty) {
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppTheme.divider),
+            boxShadow: [
+              BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.04), blurRadius: 16, offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Column(
+            children: [
+              Icon(Icons.bookmark_outline_rounded, size: 48, color: AppTheme.textLight.withValues(alpha: 0.5)),
+              const SizedBox(height: 12),
+              const Text(
+                'ยังไม่มีรายการ',
+                style: TextStyle(color: AppTheme.textMedium, fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'กดปุ่ม bookmark ในหน้ารายละเอียดหนังเพื่อบันทึกไว้ที่นี่',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppTheme.textLight, fontSize: 13, height: 1.5),
+              ),
+            ],
+          ),
+        );
+      }
+      return SizedBox(
+        height: 230,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(left: 24, right: 8),
+          itemCount: saved.length,
+          itemBuilder: (context, index) {
+            final movie = saved[index];
+            return GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MovieDetailScreen(),
+                  settings: RouteSettings(arguments: {
+                    'title': movie['title'],
+                    'imageUrl': movie['imageUrl'],
+                    'genre': movie['genre'],
+                    'rating': movie['rating'],
+                  }),
+                ),
+              ),
+              child: Container(
+                width: 145,
+                margin: const EdgeInsets.only(right: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.15), blurRadius: 12, offset: const Offset(0, 5)),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(movie['imageUrl'] as String? ?? '', fit: BoxFit.cover),
+                      // Bottom gradient
+                      Positioned(
+                        left: 0, right: 0, bottom: 0,
+                        height: 100,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Title + remove
+                      Positioned(
+                        left: 10, right: 10, bottom: 10,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                movie['title'] as String? ?? '',
+                                maxLines: 2,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Theme(
+                              data: Theme.of(context).copyWith(
+                                popupMenuTheme: PopupMenuThemeData(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  color: Colors.white,
+                                  elevation: 8,
+                                ),
+                              ),
+                              child: PopupMenuButton<String>(
+                                padding: EdgeInsets.zero,
+                                icon: Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.55),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 16),
+                                ),
+                                offset: const Offset(0, 30),
+                                onSelected: (value) {
+                                  if (value == 'download') {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('กำลังดาวน์โหลด ${movie['title']}...'),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                        backgroundColor: AppTheme.accent,
+                                      ),
+                                    );
+                                  } else if (value == 'remove') {
+                                    watchlistController.toggleFavorite(movie);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('นำ ${movie['title']} ออกจากรายการแล้ว'),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                        backgroundColor: Colors.grey.shade700,
+                                      ),
+                                    );
+                                  }
+                                },
+                                itemBuilder: (BuildContext context) => [
+                                  PopupMenuItem<String>(
+                                    value: 'download',
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.file_download_outlined, color: AppTheme.textMedium, size: 18),
+                                        const SizedBox(width: 10),
+                                        const Text('ดาวน์โหลด', style: TextStyle(color: AppTheme.textDark, fontSize: 14, fontWeight: FontWeight.w700)),
+                                      ],
+                                    ),
+                                  ),
+                                  const PopupMenuDivider(),
+                                  const PopupMenuItem<String>(
+                                    value: 'remove',
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                                        SizedBox(width: 10),
+                                        Text('นำออกจากรายการ', style: TextStyle(color: Colors.redAccent, fontSize: 14, fontWeight: FontWeight.w700)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    });
+  }
+
+  Widget _buildRecommendedSection() {
+    final List<Map<String, String>> recommended = [
+      {'title': 'Forrest Gump', 'genre': 'ดราม่า', 'rating': '8.8', 'year': '1994', 'image': 'https://i.pinimg.com/736x/1d/0d/27/1d0d273a5c19f53fc4129fa33d1a922b.jpg'},
+      {'title': 'Up', 'genre': 'แอนิเมชัน', 'rating': '8.3', 'year': '2009', 'image': 'https://i.pinimg.com/1200x/a4/39/2f/a4392f82dc20b983a8787a6576291211.jpg'},
+      {'title': 'The Terminal', 'genre': 'คอมเมดี้', 'rating': '7.4', 'year': '2004', 'image': 'https://i.pinimg.com/736x/24/67/8d/24678d5ed177aaf523dc290b48574642.jpg'},
+      {'title': 'Spirited Away', 'genre': 'แอนิเมชัน', 'rating': '8.6', 'year': '2001', 'image': 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300&q=80'},
     ];
 
     return SizedBox(
-      height: 230, // Taller because it includes the share button
+      height: 230,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(left: 16, right: 4),
-        itemCount: images.length,
+        padding: const EdgeInsets.only(left: 24, right: 8),
+        itemCount: recommended.length,
         itemBuilder: (context, index) {
-          return NetflixMovieCard(
-            imageUrl: images[index],
-            showShareButton: true,
-            onSharePressed: () {
-              // Share logic
-            },
+          final movie = recommended[index];
+          return GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const MovieDetailScreen(),
+                settings: RouteSettings(arguments: {
+                  'title': movie['title'],
+                  'imageUrl': movie['image'],
+                  'genre': movie['genre'],
+                  'rating': movie['rating'],
+                }),
+              ),
+            ),
+            child: Container(
+              width: 145,
+              margin: const EdgeInsets.only(right: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 5)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(movie['image']!, fit: BoxFit.cover),
+                    // Bottom gradient
+                    Positioned(
+                      left: 0, right: 0, bottom: 0,
+                      height: 100,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Info
+                    Positioned(
+                      left: 10, right: 10, bottom: 10,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            movie['title']!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800, height: 1.2),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(Icons.star_rounded, size: 13, color: Colors.amber.shade400),
+                              const SizedBox(width: 3),
+                              Text(movie['rating']!, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w700)),
+                              const SizedBox(width: 6),
+                              Text(movie['year']!, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11, fontWeight: FontWeight.w500)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),
     );
   }
 
-  Widget _buildMyListRow() {
-    final List<String> images = [
-      'https://images.unsplash.com/photo-1580477651528-5e88417537b8?w=300&q=80', // Same as Anime above
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80',
-      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&q=80',
-    ];
-
-    return SizedBox(
-      height: 180, // Shorter, no share button
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(left: 16, right: 4),
-        itemCount: images.length,
-        itemBuilder: (context, index) {
-          return NetflixMovieCard(
-            imageUrl: images[index],
-            showShareButton: false,
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildWatchedTrailersRow() {
-    final List<String> images = [
-      'https://images.unsplash.com/photo-1554525892-2bf23cc25dd7?w=300&q=80', // Proxy for Way of the Househusband
-      'https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=300&q=80', // Proxy for KPOP
-      'https://images.unsplash.com/photo-1635805737707-575885ab0820?w=300&q=80',
-    ];
-
-    return SizedBox(
-      height: 180, // Shorter, no share button
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(left: 16, right: 4),
-        itemCount: images.length,
-        itemBuilder: (context, index) {
-          return NetflixMovieCard(
-            imageUrl: images[index],
-            showShareButton: false,
-          );
-        },
-      ),
-    );
-  }
 }

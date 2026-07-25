@@ -92,6 +92,13 @@ class _MovieListScreenState extends State<MovieListScreen>
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Get.back(),
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1.0),
+          child: Container(
+            color: AppTheme.divider,
+            height: 1.0,
+          ),
+        ),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -113,7 +120,7 @@ class _MovieListScreenState extends State<MovieListScreen>
                     return MovieCard(
                       title: movie['title'] ?? '',
                       imageUrl: movie['image'] ?? '',
-                      genre: movie['genre'] ?? 'Action',
+                      genre: movie['genre'] ?? 'แอคชั่น',
                       rating: movie['rating'] ?? '4.8',
                     );
                   },
@@ -249,7 +256,7 @@ class _MovieListScreenState extends State<MovieListScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 100),
             ],
           ),
         ),

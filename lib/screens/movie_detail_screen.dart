@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:ui';
 import '../theme/app_theme.dart';
-import '../controllers/movie_controller.dart';
+import '../controllers/watchlist_controller.dart';
 import 'video_player_screen.dart';
 
 class MovieDetailScreen extends StatefulWidget {
@@ -16,404 +16,211 @@ class MovieDetailScreen extends StatefulWidget {
 class _MovieDetailScreenState extends State<MovieDetailScreen> {
   String title = '';
   String imageUrl = '';
-
-  @override
-  void initState() {
-    super.initState();
-    // Use initState to setup things that don't depend on Context.
-  }
+  String genre = 'Sci-Fi';
+  String rating = '4.8';
+  double? progress;
+  String? remaining;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is Map<String, String>) {
-      title = args['title'] ?? '';
-      imageUrl = args['imageUrl'] ?? '';
+    if (args is Map<String, dynamic>) {
+      title = args['title'] as String? ?? '';
+      imageUrl = args['imageUrl'] as String? ?? '';
+      genre = args['genre'] as String? ?? 'Sci-Fi';
+      rating = args['rating'] as String? ?? '4.8';
+      progress = args['progress'] as double?;
+      remaining = args['remaining'] as String?;
     }
   }
 
   static const List<Map<String, String>> _cast = [
     {
-      'name': 'ณิชาภัทร',
-      'role': 'นำ',
-      'image':
-          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80',
+      'name': 'Leonardo DiCaprio',
+      'role': 'นักแสดงนำ',
+      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/LeoPTABFI191125-28_%28cropped%29.jpg/500px-LeoPTABFI191125-28_%28cropped%29.jpg',
     },
     {
-      'name': 'จรินทร์พร',
-      'role': 'สมทบ',
-      'image':
-          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80',
+      'name': 'Scarlett Johansson',
+      'role': 'นักแสดงสมทบ',
+      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Scarlett_Johansson-8588.jpg/500px-Scarlett_Johansson-8588.jpg',
     },
     {
-      'name': 'สุวนันท์',
-      'role': 'กำกับ',
-      'image':
-          'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&q=80',
+      'name': 'Tom Hardy',
+      'role': 'นักแสดงสมทบ',
+      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tom_Hardy_%2841869508740%29.jpg/500px-Tom_Hardy_%2841869508740%29.jpg',
     },
     {
-      'name': 'กันตถาวร',
-      'role': 'สมทบ',
-      'image':
-          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=80',
+      'name': 'Margot Robbie',
+      'role': 'นักแสดงสมทบ',
+      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg/500px-Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg',
     },
   ];
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(MovieController());
+    final watchlistController = Get.find<WatchlistController>();
+
+    // White-Blue premium theme
+    const bgColor = AppTheme.background;
+    const surfaceColor = AppTheme.surface;
+    const accentColor = AppTheme.accent;
+    const textColor = AppTheme.textDark;
+    final textMuted = AppTheme.textMedium;
+    final textLight = AppTheme.textLight;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
-          child: Stack(
-            children: [
-              CustomScrollView(
-                slivers: [
-                  // ─── HERO ───
-                  SliverAppBar(
-                    expandedHeight: 420,
-                    pinned: true,
-                    stretch: true,
-                    backgroundColor: AppTheme.background,
-                    leading: _glassButton(
-                      Icons.arrow_back_ios_new_rounded,
-                      () => Navigator.pop(context),
-                    ),
-                    actions: [
-                      _glassButton(Icons.share_rounded, () {}),
-                      const SizedBox(width: 4),
-                    ],
-                    flexibleSpace: FlexibleSpaceBar(
-                      stretchModes: const [StretchMode.zoomBackground],
-                      background: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(imageUrl, fit: BoxFit.cover),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                stops: const [0.0, 0.5, 0.85, 1.0],
-                                colors: [
-                                  Colors.black.withOpacity(0.25),
-                                  Colors.transparent,
-                                  AppTheme.background.withOpacity(0.6),
-                                  AppTheme.background,
-                                ],
-                              ),
-                            ),
-                          ),
-                          Center(
-                            child: GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => VideoPlayerScreen(
-                                      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-                                      title: title,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(50),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 20,
-                                    sigmaY: 20,
-                                  ),
-                                  child: Container(
-                                    width: 70,
-                                    height: 70,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.25),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.6),
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.play_arrow_rounded,
-                                      color: Colors.white,
-                                      size: 36,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+      backgroundColor: bgColor,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // ─── HERO SECTION ───
+          SliverAppBar(
+            expandedHeight: MediaQuery.of(context).size.height * 0.70,
+            pinned: true,
+            stretch: true,
+            backgroundColor: surfaceColor,
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            leading: _glassButton(Icons.arrow_back_ios_new_rounded, () => Navigator.pop(context)),
+            actions: const [],
+            flexibleSpace: FlexibleSpaceBar(
+              stretchModes: const [StretchMode.zoomBackground],
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Full clear image – no top fade
+                  Hero(
+                    tag: title,
+                    child: Image.network(imageUrl, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                  ),
+                  // Only a thin dark-to-white gradient at the very bottom
+                  Positioned(
+                    left: 0, right: 0, bottom: 0,
+                    height: 200,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            bgColor.withValues(alpha: 0.85),
+                            bgColor,
+                          ],
+                          stops: const [0.0, 0.75, 1.0],
+                        ),
                       ),
                     ),
                   ),
-
-                  // ─── BODY ───
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+                  // Title block overlaid at bottom
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Title + Fav
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  title,
-                                  style: const TextStyle(
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppTheme.textDark,
-                                    letterSpacing: -1,
-                                    height: 1.15,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Obx(() {
-                                final isFav = controller.isFavorite(title);
-                                return GestureDetector(
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    controller.toggleFavorite(title);
-                                  },
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: isFav
-                                          ? AppTheme.accentLight
-                                          : AppTheme.surface,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isFav
-                                            ? AppTheme.accent.withOpacity(0.3)
-                                            : AppTheme.divider,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      isFav
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
-                                      color: isFav
-                                          ? AppTheme.accent
-                                          : AppTheme.textLight,
-                                      size: 22,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          // Badges
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _badge('ปี 2026', AppTheme.textMedium),
-                              _badge('2 ชม. 15 นาที', AppTheme.textMedium),
-                              _badge('Sci-Fi', AppTheme.accent, filled: true),
-                              _badge('18+', Colors.red.shade400),
-                            ],
-                          ),
-
-                          const SizedBox(height: 22),
-
-                          // Progress
+                          // Genre badge
                           Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: AppTheme.surface,
-                              borderRadius: BorderRadius.circular(50),
-                              border: Border.all(color: AppTheme.divider),
+                              color: accentColor,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.play_circle_outline_rounded,
-                                  color: AppTheme.accent,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 10),
-                                const Expanded(
-                                  child: Text(
-                                    'ดูไปแล้ว 45 นาที',
-                                    style: TextStyle(
-                                      color: AppTheme.textDark,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 80,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: LinearProgressIndicator(
-                                      value: 0.32,
-                                      minHeight: 6,
-                                      backgroundColor: AppTheme.divider,
-                                      valueColor:
-                                          const AlwaysStoppedAnimation<Color>(
-                                            AppTheme.accent,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  '32%',
-                                  style: TextStyle(
-                                    color: AppTheme.textLight,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
+                            child: Text(genre, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              color: textColor,
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.5,
+                              height: 1.05,
                             ),
                           ),
-
-                          const SizedBox(height: 22),
-
-                          // Stats
-                          Row(
-                            children: [
-                              _statCard(
-                                Icons.star_rounded,
-                                Colors.amber,
-                                'คะแนน',
-                                '4.8',
-                              ),
-                              const SizedBox(width: 10),
-                              _statCard(
-                                Icons.people_rounded,
-                                AppTheme.accent,
-                                'ผู้ชม',
-                                '12.5M',
-                              ),
-                              const SizedBox(width: 10),
-                              _statCard(
-                                Icons.emoji_events_rounded,
-                                Colors.orange,
-                                'รางวัล',
-                                '8',
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 26),
-
-                          _sectionLabel(Icons.description_rounded, 'เรื่องย่อ'),
-                          const SizedBox(height: 12),
-                          const _ExpandableText(
-                            'ระหว่างภารกิจเสี่ยงตาย 24 ชั่วโมงบนดวงจันทร์ นักบินอวกาศต้องพยายามเก็บตัวอย่างจากศูนย์วิจัยร้างที่เต็มไปด้วยความลับขั้นสุดยอด การเดินทางครั้งนี้จะทดสอบขีดจำกัดและเปิดเผยความจริงอันมืดมิดที่ถูกซ่อนไว้มานาน หากล้มเหลวนั่นหมายถึงจุดจบของมวลมนุษยชาติ แต่สิ่งแรกที่พวกเขาต้องเอาชนะคือความกลัวในจิตใจของตัวเอง',
-                          ),
-
-                          const SizedBox(height: 26),
-
-                          _sectionLabel(
-                            Icons.group_rounded,
-                            'นักแสดงและทีมงาน',
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            height: 110,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: _cast.length,
-                              itemBuilder: (context, i) {
-                                final a = _cast[i];
-                                return Container(
-                                  width: 76,
-                                  margin: const EdgeInsets.only(right: 14),
-                                  child: Column(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(2.5),
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              AppTheme.accent,
-                                              AppTheme.accent.withOpacity(0.2),
-                                            ],
-                                          ),
-                                        ),
-                                        child: CircleAvatar(
-                                          radius: 28,
-                                          backgroundImage: NetworkImage(
-                                            a['image']!,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        a['name']!,
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: AppTheme.textDark,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      Text(
-                                        a['role']!,
-                                        style: const TextStyle(
-                                          color: AppTheme.textLight,
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-
-                          const SizedBox(height: 130),
                         ],
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
 
-              // ─── BOTTOM ───
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppTheme.background.withOpacity(0),
-                        AppTheme.background,
-                        AppTheme.background,
-                      ],
-                    ),
+          // ─── BODY ───
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 20),
+
+                  // ─── META BADGES ───
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _metaBadge('2026', Icons.calendar_today_rounded),
+                      _metaBadge('2ชม. 15นาที', Icons.schedule_rounded),
+                      _metaBadge('18+', Icons.shield_rounded, color: Colors.redAccent),
+                    ],
                   ),
-                  child: Row(
+
+                  const SizedBox(height: 24),
+
+                  // ─── PROGRESS (if continuing watch) ───
+                  if (progress != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: accentColor.withValues(alpha: 0.15)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(children: [
+                                Icon(Icons.play_circle_outline_rounded, color: accentColor, size: 18),
+                                const SizedBox(width: 8),
+                                Text(remaining ?? 'ดูค้างไว้', style: TextStyle(color: textColor, fontSize: 14, fontWeight: FontWeight.w700)),
+                              ]),
+                              Text('${(progress! * 100).toInt()}%', style: TextStyle(color: accentColor, fontSize: 14, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 6,
+                              backgroundColor: AppTheme.divider,
+                              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
+                  // ─── ACTION BUTTONS ───
+                  Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () {
+                        flex: 2,
+                        child: GestureDetector(
+                          onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -424,68 +231,237 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               ),
                             );
                           },
-                          icon: const Icon(Icons.play_arrow_rounded, size: 24),
-                          label: const Text(
-                            'ดูเลย',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
+                          child: Container(
+                            height: 56,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                              ),
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(color: accentColor.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+                              ],
                             ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.accent,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(50),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
+                                SizedBox(width: 8),
+                                Text('เล่น', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                              ],
                             ),
-                            elevation: 0,
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppTheme.divider),
-                        ),
-                        child: const Icon(
-                          Icons.download_rounded,
-                          color: AppTheme.textDark,
-                          size: 22,
+                      Expanded(
+                        flex: 1,
+                        child: GestureDetector(
+                          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('กำลังดาวน์โหลด...'), behavior: SnackBarBehavior.floating),
+                          ),
+                          child: Container(
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: surfaceColor,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: AppTheme.divider, width: 1.5),
+                              boxShadow: [
+                                BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Icon(Icons.file_download_outlined, color: textColor, size: 24),
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      Obx(() {
+                        final isSaved = watchlistController.isFavorite(title);
+                        return GestureDetector(
+                          onTap: () {
+                            HapticFeedback.mediumImpact();
+                            watchlistController.toggleFavorite({
+                              'title': title,
+                              'imageUrl': imageUrl,
+                              'genre': genre,
+                              'rating': rating,
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Row(
+                                  children: [
+                                    Icon(
+                                      isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_added_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      isSaved ? 'นำออกจากรายการแล้ว' : 'เพิ่มในรายการของคุณแล้ว!',
+                                      style: const TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                  ],
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                backgroundColor: isSaved ? Colors.grey.shade700 : AppTheme.accent,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeInOut,
+                            height: 56,
+                            width: 56,
+                            decoration: BoxDecoration(
+                              color: isSaved ? AppTheme.accent : surfaceColor,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: isSaved ? AppTheme.accent : AppTheme.divider,
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                if (isSaved)
+                                  BoxShadow(color: AppTheme.accent.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                                if (!isSaved)
+                                  BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Icon(
+                              isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
+                              color: isSaved ? Colors.white : textColor,
+                              size: 24,
+                            ),
+                          ),
+                        );
+                      }),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 36),
+
+                  // ─── STATS ───
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    decoration: BoxDecoration(
+                      color: surfaceColor,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppTheme.divider),
+                      boxShadow: [
+                        BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.04), blurRadius: 20, offset: const Offset(0, 6)),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        _statTile(Icons.star_rounded, Colors.amber, rating, 'คะแนน'),
+                        _verticalDivider(),
+                        _statTile(Icons.people_rounded, accentColor, '12.5M', 'ผู้ชม'),
+                        _verticalDivider(),
+                        _statTile(Icons.emoji_events_rounded, Colors.orange, '8', 'รางวัล'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // ─── SYNOPSIS ───
+                  _sectionTitle('เรื่องย่อ', Icons.article_outlined),
+                  const SizedBox(height: 12),
+                  _ExpandableText(
+                    'ระหว่างภารกิจเสี่ยงตาย 24 ชั่วโมงบนดวงจันทร์ นักบินอวกาศต้องพยายามเก็บตัวอย่างจากศูนย์วิจัยร้างที่เต็มไปด้วยความลับขั้นสุดยอด การเดินทางครั้งนี้จะทดสอบขีดจำกัดและเปิดเผยความจริงอันมืดมิดที่ถูกซ่อนไว้มานาน หากล้มเหลวนั่นหมายถึงจุดจบของมวลมนุษยชาติ แต่สิ่งแรกที่พวกเขาต้องเอาชนะคือความกลัวในจิตใจของตัวเอง',
+                    muted: textLight,
+                    accent: accentColor,
+                  ),
+
+                  const SizedBox(height: 36),
+
+                  // ─── CAST ───
+                  _sectionTitle('นักแสดงนำ', Icons.groups_rounded),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 210,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      clipBehavior: Clip.none,
+                      itemCount: _cast.length,
+                      itemBuilder: (context, i) {
+                        final a = _cast[i];
+                        return Container(
+                          width: 115,
+                          margin: const EdgeInsets.only(right: 14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6)),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.network(a['image']!, fit: BoxFit.cover),
+                                Positioned(
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.fromLTRB(10, 24, 10, 12),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(a['name']!, maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800, height: 1.2)),
+                                        const SizedBox(height: 3),
+                                        Text(a['role']!, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 11, fontWeight: FontWeight.w600)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 80),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  // ─── HELPERS ───
   Widget _glassButton(IconData icon, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8.0),
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
         child: ClipRRect(
           borderRadius: BorderRadius.circular(50),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
-              padding: const EdgeInsets.all(10),
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.black.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withOpacity(0.5)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
               ),
-              child: Icon(icon, color: Colors.white, size: 18),
+              child: Icon(icon, color: Colors.white, size: 20),
             ),
           ),
         ),
@@ -493,80 +469,84 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     );
   }
 
-  Widget _badge(String text, Color color, {bool filled = false}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: filled ? color.withOpacity(0.1) : AppTheme.cardAlt,
-        borderRadius: BorderRadius.circular(50),
-        border: Border.all(
-          color: filled ? color.withOpacity(0.3) : AppTheme.divider,
-        ),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: filled ? color : AppTheme.textMedium,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
-
-  Widget _statCard(IconData icon, Color iconColor, String label, String value) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppTheme.divider),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: iconColor, size: 20),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: const TextStyle(
-                color: AppTheme.textDark,
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
+  Widget _glassButtonIcon(IconData icon, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(50),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
               ),
+              child: Icon(icon, color: Colors.white, size: 20),
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: const TextStyle(color: AppTheme.textLight, fontSize: 11),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _sectionLabel(IconData icon, String text) {
+  Widget _metaBadge(String text, IconData icon, {Color? color}) {
+    final badgeColor = color ?? AppTheme.textMedium;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: badgeColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: badgeColor, size: 14),
+          const SizedBox(width: 6),
+          Text(text, style: TextStyle(color: badgeColor, fontSize: 13, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+
+  Widget _statTile(IconData icon, Color iconColor, String value, String label) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon, color: iconColor, size: 24),
+          const SizedBox(height: 8),
+          Text(value, style: const TextStyle(color: AppTheme.textDark, fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 3),
+          Text(label, style: const TextStyle(color: AppTheme.textLight, fontSize: 13, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  Widget _verticalDivider() {
+    return Container(height: 48, width: 1, color: AppTheme.divider);
+  }
+
+  Widget _sectionTitle(String text, IconData icon) {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: AppTheme.accentLight,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppTheme.accent, size: 14),
+          width: 4,
+          height: 22,
+          decoration: BoxDecoration(color: AppTheme.accent, borderRadius: BorderRadius.circular(4)),
         ),
         const SizedBox(width: 10),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: AppTheme.textDark,
-            letterSpacing: -0.3,
-          ),
-        ),
+        Icon(icon, color: AppTheme.accent, size: 20),
+        const SizedBox(width: 8),
+        Text(text, style: const TextStyle(color: AppTheme.textDark, fontSize: 20, fontWeight: FontWeight.w800)),
       ],
     );
   }
@@ -574,54 +554,43 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 
 class _ExpandableText extends StatefulWidget {
   final String text;
-  const _ExpandableText(this.text);
+  final Color muted;
+  final Color accent;
+
+  const _ExpandableText(this.text, {required this.muted, required this.accent});
 
   @override
   State<_ExpandableText> createState() => _ExpandableTextState();
 }
 
 class _ExpandableTextState extends State<_ExpandableText> {
-  bool _isExpanded = false;
+  bool isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        setState(() {
-          _isExpanded = !_isExpanded;
-        });
-      },
+      onTap: () => setState(() => isExpanded = !isExpanded),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
+            duration: const Duration(milliseconds: 200),
             alignment: Alignment.topCenter,
             child: Text(
               widget.text,
-              maxLines: _isExpanded ? null : 2,
-              overflow: _isExpanded
-                  ? TextOverflow.visible
-                  : TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.7,
-                color: AppTheme.textMedium,
-                fontWeight: FontWeight.w500,
+              maxLines: isExpanded ? null : 4,
+              overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+              style: TextStyle(color: widget.muted, fontSize: 15, height: 1.65, fontWeight: FontWeight.w500),
+            ),
+          ),
+          if (!isExpanded)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'อ่านเพิ่มเติม',
+                style: TextStyle(color: widget.accent, fontSize: 14, fontWeight: FontWeight.w800),
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _isExpanded ? 'ย่อลง' : 'ดูเพิ่มเติม',
-            style: const TextStyle(
-              color: AppTheme.accent,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
         ],
       ),
     );
