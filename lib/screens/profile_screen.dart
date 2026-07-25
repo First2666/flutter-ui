@@ -187,39 +187,27 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildSettingsTile(IconData icon, Color iconBgColor, String title, {Widget? trailing}) {
-    return InkWell(
+    return ListTile(
       onTap: () {},
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: iconBgColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(icon, color: iconBgColor, size: 22),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textDark,
-                ),
-              ),
-            ),
-            if (trailing != null) 
-              trailing 
-            else 
-              const Icon(Icons.chevron_right_rounded, color: AppTheme.textLight, size: 22),
-          ],
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: iconBgColor.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(icon, color: iconBgColor, size: 22),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: AppTheme.textDark,
         ),
       ),
+      trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: AppTheme.textLight, size: 22),
     );
   }
 

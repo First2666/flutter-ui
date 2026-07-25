@@ -89,15 +89,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         color: AppTheme.primary,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Text(
-                        'SET',
-                        style: TextStyle(
-                          color: AppTheme.surface,
-                          fontSize: 48,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2.0,
+                        Image.asset(
+                          'assets/images/logo.png',
+                          width: 80,
+                          height: 80,
+                          color: AppTheme.surface, // Apply white color to the logo if it's transparent/dark
                         ),
-                      ),
                     ),
                     const SizedBox(height: 24),
                     const Text(
