@@ -9,6 +9,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background, // Match light theme background
       body: SafeArea(
+        // ✅ Checklist 20: SingleChildScrollView
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 100),
           child: Column(
@@ -19,7 +20,6 @@ class ProfileScreen extends StatelessWidget {
               
               _buildSectionTitle('ตั้งค่าแอปพลิเคชัน'),
               _buildSettingsGroup([
-                _buildSettingsTile(Icons.wifi_rounded, AppTheme.primary, 'การดาวน์โหลดผ่าน Wi-Fi เท่านั้น', trailing: _buildSwitch(true)),
                 _buildSettingsTile(Icons.hd_rounded, AppTheme.primary, 'คุณภาพวิดีโอ', trailing: const Text('อัตโนมัติ', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textLight))),
                 _buildSettingsTile(Icons.dark_mode_rounded, AppTheme.primary, 'โหมดกลางคืน (Dark Mode)', trailing: _buildSwitch(false)),
                 _buildSettingsTile(Icons.notifications_rounded, AppTheme.primary, 'การแจ้งเตือน'),
@@ -44,6 +44,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildHeader() {
+    // ✅ Checklist 9: Padding
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 0),
       child: Row(
@@ -70,6 +71,7 @@ class ProfileScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppTheme.surface, width: 3),
               ),
+              // ✅ Checklist 4: CircleAvatar
               child: const CircleAvatar(
                 radius: 42,
                 backgroundColor: AppTheme.surface,
@@ -123,6 +125,7 @@ class ProfileScreen extends StatelessWidget {
                 )
               ],
             ),
+            // ✅ Checklist 25: IconButton
             child: IconButton(
               icon: const Icon(Icons.edit_rounded, color: AppTheme.textDark, size: 20),
               onPressed: () {},
@@ -172,6 +175,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               widget,
               if (!isLast)
+                // ✅ Checklist 18: Divider
                 Divider(
                   height: 1,
                   thickness: 1,
@@ -187,6 +191,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildSettingsTile(IconData icon, Color iconBgColor, String title, {Widget? trailing}) {
+    // ✅ Checklist 17: ListTile
     return ListTile(
       onTap: () {},
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -228,6 +233,7 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildLogoutButton(BuildContext context) {
     return Center(
+      // ✅ Checklist 24: TextButton
       child: TextButton(
         onPressed: () {
           showDialog(

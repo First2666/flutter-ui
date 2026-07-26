@@ -76,22 +76,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Map<String, dynamic>> _popularSeries = [
     {
       'title': 'Theory of Love',
-      'image': 'https://i.pinimg.com/736x/10/11/d9/1011d9d06289b12026ed7203c4230e71.jpg',
+      'image':
+          'https://i.pinimg.com/736x/10/11/d9/1011d9d06289b12026ed7203c4230e71.jpg',
       'rating': '4.8',
     },
     {
       'title': 'Girl From Nowhere',
-      'image': 'https://i.pinimg.com/736x/c3/62/04/c3620443202b4a45bc2206ad39ed70e6.jpg',
+      'image':
+          'https://i.pinimg.com/736x/c3/62/04/c3620443202b4a45bc2206ad39ed70e6.jpg',
       'rating': '4.9',
     },
     {
       'title': 'Alice in Borderland',
-      'image': 'https://i.pinimg.com/736x/5c/97/d5/5c97d5ef78bcecdd2730660dc47a91b2.jpg',
+      'image':
+          'https://i.pinimg.com/736x/5c/97/d5/5c97d5ef78bcecdd2730660dc47a91b2.jpg',
       'rating': '4.8',
     },
     {
       'title': 'Stranger Things',
-      'image': 'https://i.pinimg.com/1200x/9c/18/ec/9c18ecb01e468fe9265a2327103b846a.jpg',
+      'image':
+          'https://i.pinimg.com/1200x/9c/18/ec/9c18ecb01e468fe9265a2327103b846a.jpg',
       'rating': '4.9',
     },
   ];
@@ -225,14 +229,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           SliverToBoxAdapter(child: const SizedBox(height: 16)),
-          SliverToBoxAdapter(
-            child: _buildMovieScroll(_popularSeries),
-          ),
+          SliverToBoxAdapter(child: _buildMovieScroll(_popularSeries)),
           SliverToBoxAdapter(child: const SizedBox(height: 32)),
 
           SliverToBoxAdapter(
             child: _buildSectionHeader(
-              title: 'อนิเมชันห้ามพลาด',
+              title: 'อนิเมชันที่ห้ามพลาด',
               icon: Icons.brush_rounded,
               iconColor: Colors.purpleAccent,
             ),
@@ -324,6 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required VoidCallback onTap,
     bool hasBadge = false,
   }) {
+    // ✅ Checklist 21: GestureDetector
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -629,6 +632,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildMovieScroll(List<Map<String, dynamic>> movies) {
     return SizedBox(
       height: 240,
+      // ✅ Checklist 19: ListView
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -658,6 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // ✅ Checklist 7: Expanded
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(

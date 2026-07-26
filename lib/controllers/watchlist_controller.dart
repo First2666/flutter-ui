@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 
+// ✅ Checklist 32: State (GetX) GetxController
 class WatchlistController extends GetxController {
+  // ✅ Checklist 33: .obs Reactive Variable
   var watchlist = <Map<String, dynamic>>[].obs;
 
   void toggleFavorite(Map<String, dynamic> movie) {

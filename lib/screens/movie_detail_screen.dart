@@ -22,6 +22,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   String? remaining;
 
   @override
+  // ✅ Checklist 31: didChangeDependencies()
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
@@ -73,12 +74,13 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         slivers: [
           // ─── HERO SECTION ───
           SliverAppBar(
-            expandedHeight: MediaQuery.of(context).size.height * 0.70,
+            expandedHeight: MediaQuery.of(context).size.height * 0.55,
             pinned: true,
             stretch: true,
             backgroundColor: surfaceColor,
             elevation: 0,
             automaticallyImplyLeading: false,
+            // ✅ Checklist 28: Navigator.pop()
             leading: _glassButton(Icons.arrow_back_ios_new_rounded, () => Navigator.pop(context)),
             actions: const [],
             flexibleSpace: FlexibleSpaceBar(
@@ -480,7 +482,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       ),
     );
   }
-
+  // ✅ Checklist 34: VoidCallback
   Widget _glassButton(IconData icon, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.all(8.0),

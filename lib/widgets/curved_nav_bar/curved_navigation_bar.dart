@@ -107,6 +107,7 @@ class CurvedNavigationBarState extends State<CurvedNavigationBar>
         builder: (context, constraints) {
           final maxWidth = min(
               constraints.maxWidth, widget.maxWidth ?? constraints.maxWidth);
+          // ✅ Checklist 12: Align
           return Align(
             alignment: textDirection == TextDirection.ltr
                 ? Alignment.bottomLeft

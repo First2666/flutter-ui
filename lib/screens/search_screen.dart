@@ -51,7 +51,7 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
     {'title': 'Suzume', 'image': 'https://i.pinimg.com/736x/bc/41/5d/bc415d567001b2f23c13c88cf01489c4.jpg', 'genre': 'อนิเมชัน', 'rating': '7.7'},
     {'title': 'Grave of the Fireflies', 'image': 'https://i.pinimg.com/736x/3e/0d/4a/3e0d4a5d53df59569758d329c593ccb0.jpg', 'genre': 'อนิเมชัน', 'rating': '8.5'},
     {'title': 'วิมานหนาม', 'image': 'https://i.pinimg.com/1200x/4d/29/6a/4d296a77c4a19826e72923b5d5909714.jpg', 'genre': 'ดราม่า', 'rating': '8.0'},
-    {'title': 'Call Me by Your Name', 'image': 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=600&q=80', 'genre': 'โรแมนติก', 'rating': '7.9'},
+    {'title': 'Call Me by Your Name', 'image': 'https://i.pinimg.com/736x/01/8e/89/018e891731ea39faba28030f84847851.jpg', 'genre': 'โรแมนติก', 'rating': '7.9'},
     {'title': 'The Wind Rises', 'image': 'https://i.pinimg.com/736x/91/3d/8c/913d8c11e3b6d5f75f7142714210d738.jpg', 'genre': 'อนิเมชัน', 'rating': '7.7'},
     {'title': 'Princess Mononoke', 'image': 'https://i.pinimg.com/736x/3e/9d/87/3e9d87364b8e499c4094e1e105bef65b.jpg', 'genre': 'แอคชั่น', 'rating': '8.4'},
   ];
@@ -61,17 +61,6 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
     {'title': 'Girl From Nowhere', 'image': 'https://i.pinimg.com/736x/c3/62/04/c3620443202b4a45bc2206ad39ed70e6.jpg', 'genre': 'ระทึกขวัญ', 'rating': '4.9'},
     {'title': 'Alice in Borderland', 'image': 'https://i.pinimg.com/736x/5c/97/d5/5c97d5ef78bcecdd2730660dc47a91b2.jpg', 'genre': 'ระทึกขวัญ', 'rating': '4.8'},
     {'title': 'Stranger Things', 'image': 'https://i.pinimg.com/1200x/9c/18/ec/9c18ecb01e468fe9265a2327103b846a.jpg', 'genre': 'ไซไฟ', 'rating': '4.9'},
-  ];
-
-  final List<Map<String, String>> _actorsList = [
-    {'title': 'Leonardo DiCaprio', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/LeoPTABFI191125-28_%28cropped%29.jpg/500px-LeoPTABFI191125-28_%28cropped%29.jpg', 'genre': 'นักแสดง', 'rating': '9.9'},
-    {'title': 'Scarlett Johansson', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Scarlett_Johansson-8588.jpg/500px-Scarlett_Johansson-8588.jpg', 'genre': 'นักแสดง', 'rating': '9.8'},
-    {'title': 'Tom Hardy', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tom_Hardy_%2841869508740%29.jpg/500px-Tom_Hardy_%2841869508740%29.jpg', 'genre': 'นักแสดง', 'rating': '9.5'},
-    {'title': 'Margot Robbie', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg/500px-Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg', 'genre': 'นักแสดง', 'rating': '9.7'},
-    {'title': 'Cillian Murphy', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Cillian_Murphy_at_the_London_premier_of_Steve_in_September_2025_%28cropped%29.jpg/500px-Cillian_Murphy_at_the_London_premier_of_Steve_in_September_2025_%28cropped%29.jpg', 'genre': 'นักแสดง', 'rating': '9.8'},
-    {'title': 'Zendaya', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Zendaya-byPhilipRomano.jpg/500px-Zendaya-byPhilipRomano.jpg', 'genre': 'นักแสดง', 'rating': '9.6'},
-    {'title': 'Brad Pitt', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Brad_Pitt-69858.jpg/500px-Brad_Pitt-69858.jpg', 'genre': 'นักแสดง', 'rating': '9.7'},
-    {'title': 'Anya Taylor-Joy', 'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Anya_Taylor-Joy_at_the_2025_Toronto_International_Film_Festival._06_%28cropped%29.jpg/500px-Anya_Taylor-Joy_at_the_2025_Toronto_International_Film_Festival._06_%28cropped%29.jpg', 'genre': 'นักแสดง', 'rating': '9.5'},
   ];
 
   @override
@@ -116,15 +105,12 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
     List<Map<String, String>> sourceList;
     if (_currentBottomTabIndex == 0) {
       sourceList = _recommendedMovies;
-    } else if (_currentBottomTabIndex == 1) {
-      sourceList = _seriesList;
     } else {
-      sourceList = _actorsList;
+      sourceList = _seriesList;
     }
     
     return sourceList.where((movie) {
       final matchesSearch = movie['title']!.toLowerCase().contains(_searchText);
-      if (_currentBottomTabIndex == 2) return matchesSearch;
       
       final matchesGenre = _selectedGenre == 'ทั้งหมด' || movie['genre'] == _selectedGenre;
       return matchesSearch && matchesGenre;
@@ -153,7 +139,6 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
   }
 
   String get _getSectionTitle {
-    if (_currentBottomTabIndex == 2) return 'ผลการค้นหานักแสดง';
     final type = _currentBottomTabIndex == 0 ? 'ภาพยนตร์' : 'ซีรีส์';
     if (_selectedGenre != 'ทั้งหมด') {
       return 'ผลการค้นหา$type $_selectedGenre';
@@ -287,7 +272,7 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
                       controller: _searchController,
                       style: const TextStyle(fontSize: 16, color: AppTheme.textDark, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
-                        hintText: 'ค้นหาหนัง ซีรีส์ นักแสดง...',
+                        hintText: 'ค้นหาหนัง ซีรีส์...',
                         hintStyle: TextStyle(color: AppTheme.textLight, fontSize: 15),
                         border: InputBorder.none,
                       ),
@@ -329,8 +314,8 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
   }
 
   Widget _buildSegmentedTabs() {
-    final tabs = ['ภาพยนตร์', 'ซีรีส์', 'นักแสดง'];
-    final icons = [Icons.movie_creation_rounded, Icons.tv_rounded, Icons.person_search_rounded];
+    final tabs = ['ภาพยนตร์', 'ซีรีส์'];
+    final icons = [Icons.movie_creation_rounded, Icons.tv_rounded];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -347,8 +332,8 @@ class _SearchScreenState extends State<SearchScreen> with TickerProviderStateMix
               curve: Curves.easeOutCubic,
               top: 4,
               bottom: 4,
-              left: 4 + (_currentBottomTabIndex * ((MediaQuery.of(context).size.width - 48 - 8) / 3)),
-              width: (MediaQuery.of(context).size.width - 48 - 8) / 3,
+              left: 4 + (_currentBottomTabIndex * ((MediaQuery.of(context).size.width - 48 - 8) / 2)),
+              width: (MediaQuery.of(context).size.width - 48 - 8) / 2,
               child: Container(
                 decoration: BoxDecoration(
                   color: AppTheme.surface,

@@ -173,13 +173,13 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
       },
       {
         'title': 'Call Me by Your Name',
-        'image': 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=600&q=80',
+        'image': 'https://i.pinimg.com/736x/01/8e/89/018e891731ea39faba28030f84847851.jpg',
         'progress': 0.30,
         'remaining': 'เหลือ 45 นาที',
       },
       {
-        'title': 'The Wind Rises',
-        'image': 'https://i.pinimg.com/736x/91/3d/8c/913d8c11e3b6d5f75f7142714210d738.jpg',
+        'title': 'The Garden of Words',
+        'image': 'https://i.pinimg.com/1200x/6c/4d/65/6c4d655efa6d2b2535b416c3fc47e62a.jpg',
         'progress': 0.90,
         'remaining': 'เหลือ 5 นาที',
       },
@@ -220,7 +220,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                   fit: StackFit.expand,
                   children: [
                     // 1. Image Background
-                    Image.network(movie['image'] as String, fit: BoxFit.cover),
+                    Image.network(movie['image'] as String, fit: BoxFit.cover, alignment: Alignment.topCenter),
                     
                     // Progress Bar at the bottom
                     Positioned(
@@ -592,6 +592,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                             ),
                             const SizedBox(width: 6),
                             Theme(
+                              // ✅ Checklist 36: Theme และ Responsive copyWith()
                               data: Theme.of(context).copyWith(
                                 popupMenuTheme: PopupMenuThemeData(
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -611,10 +612,10 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                                 ),
                                 offset: const Offset(0, 30),
                                 onSelected: (value) {
-                                  if (value == 'download') {
+                                  if (value == 'share') {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('กำลังดาวน์โหลด ${movie['title']}...'),
+                                        content: Text('กำลังแชร์ ${movie['title']}...'),
                                         behavior: SnackBarBehavior.floating,
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                         backgroundColor: AppTheme.accent,
@@ -634,12 +635,12 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                                 },
                                 itemBuilder: (BuildContext context) => [
                                   PopupMenuItem<String>(
-                                    value: 'download',
+                                    value: 'share',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.file_download_outlined, color: AppTheme.textMedium, size: 18),
+                                        Icon(Icons.share_outlined, color: AppTheme.textMedium, size: 18),
                                         const SizedBox(width: 10),
-                                        const Text('ดาวน์โหลด', style: TextStyle(color: AppTheme.textDark, fontSize: 14, fontWeight: FontWeight.w700)),
+                                        const Text('แชร์', style: TextStyle(color: AppTheme.textDark, fontSize: 14, fontWeight: FontWeight.w700)),
                                       ],
                                     ),
                                   ),

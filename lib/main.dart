@@ -15,9 +15,10 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {  
+    // ✅ Checklist 37: ScreenUtilInit
     return ScreenUtilInit(
-      designSize: const Size(375, 812), // Standard iPhone X design size
+      designSize: const Size(375, 812), 
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
