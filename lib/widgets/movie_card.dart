@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import '../theme/app_theme.dart';
 import '../screens/movie_detail_screen.dart';
-import '../screens/actor_detail_screen.dart';
 
+// ✅ Checklist 35: Custom Widget
 class MovieCard extends StatefulWidget {
   final String title;
   final String imageUrl;
@@ -64,34 +64,25 @@ class _MovieCardState extends State<MovieCard> {
       curve: Curves.easeInOut,
       child: Material(
         color: Colors.transparent,
+        // ✅ Checklist 22: InkWell
         child: InkWell(
           onTapDown: (_) => setState(() => _scale = 0.95),
           onTapUp: (_) => setState(() => _scale = 1.0),
           onTapCancel: () => setState(() => _scale = 1.0),
           onTap: () {
-            if (widget.genre == 'นักแสดง') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ActorDetailScreen(),
-                  settings: RouteSettings(
-                    arguments: {'name': widget.title, 'imageUrl': widget.imageUrl},
-                  ),
+            // ✅ Checklist 27: Navigator.push()
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const MovieDetailScreen(),
+                settings: RouteSettings(
+                  arguments: {'title': widget.title, 'imageUrl': widget.imageUrl, 'genre': widget.genre, 'rating': widget.rating},
                 ),
-              );
-            } else {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const MovieDetailScreen(),
-                  settings: RouteSettings(
-                    arguments: {'title': widget.title, 'imageUrl': widget.imageUrl, 'genre': widget.genre, 'rating': widget.rating},
-                  ),
-                ),
-              );
-            }
+              ),
+            );
           },
           borderRadius: BorderRadius.circular(24),
+        // ✅ Checklist 5: Container
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
           decoration: BoxDecoration(
@@ -106,6 +97,7 @@ class _MovieCardState extends State<MovieCard> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
+            // ✅ Checklist 13: Stack
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -167,8 +159,11 @@ class _MovieCardState extends State<MovieCard> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // ✅ Checklist 2: Icon
                             const Icon(Icons.star_rounded, color: Colors.amber, size: 14),
+                            // ✅ Checklist 10: SizedBox
                             const SizedBox(width: 4),
+                            // ✅ Checklist 1: Text/ TextStyle
                             Text(
                               widget.rating,
                               style: const TextStyle(
@@ -185,10 +180,12 @@ class _MovieCardState extends State<MovieCard> {
                 ),
 
                 // 4. Bottom Content
+                // ✅ Checklist 14: Positioned
                 Positioned(
                   bottom: 16,
                   left: 16,
                   right: 16,
+                  // ✅ Checklist 6: Row/ Column
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
