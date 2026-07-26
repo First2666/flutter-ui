@@ -35,26 +35,22 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     }
   }
 
-  static const List<Map<String, String>> _cast = [
+  static const List<Map<String, String>> _recommended = [
     {
-      'name': 'Leonardo DiCaprio',
-      'role': 'นักแสดงนำ',
-      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/LeoPTABFI191125-28_%28cropped%29.jpg/500px-LeoPTABFI191125-28_%28cropped%29.jpg',
+      'title': 'The Terminal',
+      'image': 'https://i.pinimg.com/736x/24/67/8d/24678d5ed177aaf523dc290b48574642.jpg',
     },
     {
-      'name': 'Scarlett Johansson',
-      'role': 'นักแสดงสมทบ',
-      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Scarlett_Johansson-8588.jpg/500px-Scarlett_Johansson-8588.jpg',
+      'title': 'E.T. the Extra-Terrestrial',
+      'image': 'https://i.pinimg.com/1200x/ab/4b/b3/ab4bb32aecfcdbb2c8a94833a2bdb9d5.jpg',
     },
     {
-      'name': 'Tom Hardy',
-      'role': 'นักแสดงสมทบ',
-      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tom_Hardy_%2841869508740%29.jpg/500px-Tom_Hardy_%2841869508740%29.jpg',
+      'title': 'Suzume',
+      'image': 'https://i.pinimg.com/736x/bc/41/5d/bc415d567001b2f23c13c88cf01489c4.jpg',
     },
     {
-      'name': 'Margot Robbie',
-      'role': 'นักแสดงสมทบ',
-      'image': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg/500px-Margot_Robbie_at_the_Paris_premiere_of_%22Wuthering_Heights%22.jpg',
+      'title': 'วิมานหนาม',
+      'image': 'https://i.pinimg.com/1200x/4d/29/6a/4d296a77c4a19826e72923b5d5909714.jpg',
     },
   ];
 
@@ -94,6 +90,37 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   Hero(
                     tag: title,
                     child: Image.network(imageUrl, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                  ),
+                  // Center play button overlay for trailer
+                  Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => VideoPlayerScreen(
+                              videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+                              title: title,
+                            ),
+                          ),
+                        );
+                      },
+                      child: ClipOval(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                          child: Container(
+                            width: 72,
+                            height: 72,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                            ),
+                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   // Only a thin dark-to-white gradient at the very bottom
                   Positioned(
@@ -253,27 +280,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 1,
-                        child: GestureDetector(
-                          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('กำลังดาวน์โหลด...'), behavior: SnackBarBehavior.floating),
-                          ),
-                          child: Container(
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: surfaceColor,
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(color: AppTheme.divider, width: 1.5),
-                              boxShadow: [
-                                BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4)),
-                              ],
-                            ),
-                            child: Icon(Icons.file_download_outlined, color: textColor, size: 24),
-                          ),
-                        ),
-                      ),
+
                       const SizedBox(width: 12),
                       Obx(() {
                         final isSaved = watchlistController.isFavorite(title);
@@ -336,6 +343,28 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           ),
                         );
                       }),
+                      const SizedBox(width: 12),
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.mediumImpact();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('กำลังเปิดเมนูแชร์...'), behavior: SnackBarBehavior.floating),
+                          );
+                        },
+                        child: Container(
+                          height: 56,
+                          width: 56,
+                          decoration: BoxDecoration(
+                            color: surfaceColor,
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: AppTheme.divider, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4)),
+                            ],
+                          ),
+                          child: Icon(Icons.share_rounded, color: textColor, size: 22),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 36),
@@ -374,53 +403,63 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 
                   const SizedBox(height: 36),
 
-                  // ─── CAST ───
-                  _sectionTitle('นักแสดงนำ', Icons.groups_rounded),
+                  // ─── RECOMMENDED ───
+                  _sectionTitle('แนะนำ', Icons.thumb_up_rounded),
                   const SizedBox(height: 16),
                   SizedBox(
-                    height: 210,
+                    height: 180,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
                       clipBehavior: Clip.none,
-                      itemCount: _cast.length,
+                      itemCount: _recommended.length,
                       itemBuilder: (context, i) {
-                        final a = _cast[i];
-                        return Container(
-                          width: 115,
-                          margin: const EdgeInsets.only(right: 14),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6)),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
+                        final rec = _recommended[i];
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const MovieDetailScreen(),
+                                settings: RouteSettings(arguments: {
+                                  'title': rec['title'],
+                                  'imageUrl': rec['image'],
+                                  'genre': 'ภาพยนตร์', // default
+                                  'rating': '8.0', // default
+                                }),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 120,
+                            margin: const EdgeInsets.only(right: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(color: AppTheme.textDark.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6)),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.network(a['image']!, fit: BoxFit.cover),
+                                Image.network(rec['image']!, fit: BoxFit.cover, alignment: Alignment.topCenter),
                                 Positioned(
-                                  bottom: 0,
-                                  left: 0,
-                                  right: 0,
+                                  bottom: 0, left: 0, right: 0,
                                   child: Container(
-                                    padding: const EdgeInsets.fromLTRB(10, 24, 10, 12),
+                                    padding: const EdgeInsets.fromLTRB(10, 24, 10, 10),
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
+                                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.9)],
                                       ),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(a['name']!, maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800, height: 1.2)),
-                                        const SizedBox(height: 3),
-                                        Text(a['role']!, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 11, fontWeight: FontWeight.w600)),
-                                      ],
+                                    child: Text(
+                                      rec['title']!,
+                                      maxLines: 2,
+                                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, height: 1.2),
                                     ),
                                   ),
                                 ),
@@ -431,6 +470,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       },
                     ),
                   ),
+
                   const SizedBox(height: 80),
                 ],
               ),
