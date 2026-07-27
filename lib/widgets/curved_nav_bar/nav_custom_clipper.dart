@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+﻿import 'package:flutter/cupertino.dart';
 
 class NavCustomClipper extends CustomClipper<Rect> {
   final double deviceHeight;

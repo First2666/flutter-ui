@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 import '../controllers/watchlist_controller.dart';
@@ -592,7 +592,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                             ),
                             const SizedBox(width: 6),
                             Theme(
-                              // ✅ Checklist 36: Theme และ Responsive copyWith()
+                              // Checklist 36: Theme และ Responsive copyWith()
                               data: Theme.of(context).copyWith(
                                 popupMenuTheme: PopupMenuThemeData(
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

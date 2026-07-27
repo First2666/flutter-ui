@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import '../theme/app_theme.dart';
@@ -326,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required VoidCallback onTap,
     bool hasBadge = false,
   }) {
-    // ✅ Checklist 21: GestureDetector
+    // Checklist 21: GestureDetector
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -632,7 +632,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildMovieScroll(List<Map<String, dynamic>> movies) {
     return SizedBox(
       height: 240,
-      // ✅ Checklist 19: ListView
+      // Checklist 19: ListView
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -662,7 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ✅ Checklist 7: Expanded
+                    // Checklist 7: Expanded
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(

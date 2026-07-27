@@ -1,4 +1,4 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+﻿import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'theme/app_theme.dart';
@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {  
-    // ✅ Checklist 37: ScreenUtilInit
+    // Checklist 37: ScreenUtilInit
     return ScreenUtilInit(
       designSize: const Size(375, 812), 
       minTextAdapt: true,

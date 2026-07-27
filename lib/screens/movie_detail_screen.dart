@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:ui';
@@ -22,7 +22,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   String? remaining;
 
   @override
-  // ✅ Checklist 31: didChangeDependencies()
+  // Checklist 31: didChangeDependencies()
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
@@ -80,7 +80,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             backgroundColor: surfaceColor,
             elevation: 0,
             automaticallyImplyLeading: false,
-            // ✅ Checklist 28: Navigator.pop()
+            // Checklist 28: Navigator.pop()
             leading: _glassButton(Icons.arrow_back_ios_new_rounded, () => Navigator.pop(context)),
             actions: const [],
             flexibleSpace: FlexibleSpaceBar(
@@ -143,7 +143,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       ),
                     ),
                   ),
-                  // Title block overlaid at bottom
+       
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -468,6 +468,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               ],
                             ),
                           ),
+                          ),
                         );
                       },
                     ),
@@ -482,7 +483,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       ),
     );
   }
-  // ✅ Checklist 34: VoidCallback
+  // Checklist 34: VoidCallback
   Widget _glassButton(IconData icon, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.all(8.0),

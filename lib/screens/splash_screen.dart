@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../base/bottom_nav_bar.dart';
 import '../theme/app_theme.dart';
@@ -16,7 +16,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late Animation<double> _scaleAnimation;
 
   @override
-  // ✅ Checklist 30: initState()
+  // Checklist 30: initState()
   void initState() {
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(
@@ -73,7 +73,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      // ✅ Checklist 11: Center
+      // Checklist 11: Center
       body: Center(
         child: AnimatedBuilder(
           animation: _animationController,
@@ -91,7 +91,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         color: AppTheme.primary,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      // ✅ Checklist 3: Image.asset()
+                      // Checklist 3: Image.asset()
                       child: Image.asset(
                         'assets/images/logo.png',
                         width: 80,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../theme/app_theme.dart';
@@ -85,7 +85,7 @@ class _MovieListScreenState extends State<MovieListScreen>
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      // ✅ Checklist 15: AppBar และ UI
+      // Checklist 15: AppBar และ UI
       appBar: AppBar(
         title: Text(widget.title),
         centerTitle: true,
@@ -93,7 +93,7 @@ class _MovieListScreenState extends State<MovieListScreen>
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Get.back(),
         ),
-        // ✅ Checklist 16: PreferredSize
+        // Checklist 16: PreferredSize
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1.0),
           child: Container(
@@ -137,7 +137,7 @@ class _MovieListScreenState extends State<MovieListScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // ✅ Checklist 23: ElevatedButton
+                    // Checklist 23: ElevatedButton
                     ElevatedButton.icon(
                       onPressed: _currentPage > 0 ? _prevPage : null,
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),

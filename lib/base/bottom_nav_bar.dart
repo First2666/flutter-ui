@@ -1,4 +1,4 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../screens/home_screen.dart';
@@ -24,7 +24,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   void _onItemTapped(int index) {
     HapticFeedback.lightImpact();
-    // ✅ Checklist 29: State (Flutter) setState()
+    // Checklist 29: State (Flutter) setState()
     setState(() => _selectedIndex = index);
   }
 
@@ -66,7 +66,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
                     borderRadius: BorderRadius.circular(40),
                     border: Border.all(color: AppTheme.surface.withValues(alpha: 0.4), width: 1.0), // Softer edge
                   ),
-                // ✅ Checklist 26: Navigation (BottomNavigationBar)
+                // Checklist 26: Navigation (BottomNavigationBar)
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
